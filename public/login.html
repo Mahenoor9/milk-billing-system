@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Login</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-gray-900 flex items-center justify-center h-screen">
+
+  <div class="bg-gray-800 p-8 rounded-2xl shadow-lg w-96">
+    <h2 class="text-2xl text-white font-bold mb-6 text-center">Admin Login</h2>
+
+    <input id="email" type="text" placeholder="Email"
+      class="w-full p-3 mb-4 rounded bg-gray-700 text-white outline-none">
+
+    <input id="password" type="password" placeholder="Password"
+      class="w-full p-3 mb-4 rounded bg-gray-700 text-white outline-none">
+
+    <button onclick="login()"
+      class="w-full bg-blue-600 hover:bg-blue-700 text-white p-3 rounded font-semibold">
+      Login
+    </button>
+
+    <!-- Forgot Password -->
+    <p class="text-center mt-4">
+      <button onclick="toggleReset()" class="text-blue-400 hover:underline">
+        Forgot Password?
+      </button>
+    </p>
+
+    <!-- Reset Box -->
+    <div id="resetBox" class="hidden mt-4">
+      <input id="newPassword" type="password" placeholder="New Password"
+        class="w-full p-3 mb-4 rounded bg-gray-700 text-white outline-none">
+
+      <button onclick="resetPassword()"
+        class="w-full bg-green-600 hover:bg-green-700 text-white p-3 rounded font-semibold">
+        Reset Password
+      </button>
+    </div>
+
+    <p id="msg" class="text-red-400 mt-4 text-center"></p>
+  </div>
+
+<script>
+async function login() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  try {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+    console.log("Response:", data);
+
+    const token = data.token;
+
+    if (token) {
+      localStorage.setItem("token", token);
+      window.location.href = "dashboard.html";
+    } else {
+      document.getElementById("msg").innerText =
+        data.error || data.message || "Invalid credentials";
+    }
+
+  } catch (err) {
+    console.error(err);
+    document.getElementById("msg").innerText = "Server error";
+  }
+}
+
+// toggle reset UI
+function toggleReset() {
+  document.getElementById("resetBox").classList.toggle("hidden");
+}
+
+// reset password
+async function resetPassword() {
+  const newPassword = document.getElementById("newPassword").value;
+
+  if (!newPassword) {
+    alert("Enter new password");
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/auth/reset-password", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ newPassword })
+    });
+
+    const data = await res.json();
+    alert(data.message);
+
+  } catch (err) {
+    console.error(err);
+    alert("Error resetting password");
+  }
+}
+</script>
+
+</body>
+</html>
